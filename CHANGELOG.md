@@ -2,7 +2,13 @@
 
 All notable changes to `spatie-laravel-og-image` will be documented in this file.
 
-## Unreleased
+## 0.2.0 - 2026-12-01
+
+- Export `serve_og_image` for application-owned routes and handler-based `route!` links.
+- Let applications choose their view engine instead of enabling MiniJinja transitively. The bundled `.html` screenshot view needs Laravel's `minijinja` feature in the application.
+- Document native `Head::og_image` integration for views and Inertia, with route and head integration coverage.
+
+## 0.1.0
 
 - Split capture backends and image options into focused modules, avoid copying complete snapshots into browser tasks, and enable pedantic Clippy with documented exceptions.
 - Preserve typed URL, numeric attribute, serialization, HTTP response, and image decoding errors. Image format and dimension mismatches use `ImageEncoding` and `ImageDimensions`; `Image` now contains `image::ImageError` instead of a string. `Provider` retains only `status` and no longer has a `message` field.

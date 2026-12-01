@@ -20,7 +20,7 @@ pub use jobs::{GenerateOgImageForUrlJob, GenerateOgImageJob};
 pub use middleware::RenderOgImage;
 pub use options::{Format, ImageOptions};
 pub use provider::service_provider;
-pub use service::{GenerationMetadata, Image, OgImage, PreparedPage};
+pub use service::{GenerationMetadata, Image, OgImage, PreparedPage, serve as serve_og_image};
 pub use template::Template;
 
 #[cfg(doctest)]

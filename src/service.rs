@@ -391,7 +391,13 @@ impl OgImage {
     }
 }
 
-pub(crate) async fn serve(
+/// Serve a generated image through the configured response action.
+/// Register this handler directly when the application owns the route, and use
+/// `route!(spatie_og_image::serve_og_image, filename)` (from `laravel::prelude`) for its URL.
+///
+/// # Errors
+/// Returns errors from the configured response action, cache, storage, or dispatch.
+pub async fn serve(
     Path(filename): Path<String>,
     service: Inject<OgImage>,
 ) -> laravel::Result<Response> {

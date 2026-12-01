@@ -4,6 +4,7 @@ use laravel::{
     config::{Env, filesystems::S3Disk},
     container::Inject,
     http::client,
+    prelude::route,
     queue::{self, Attempt, Queueable, job},
     storage,
     testing::{MakesConsoleRequests, MakesHttpRequests, RunsJobs},
@@ -30,6 +31,7 @@ fn config() -> Config {
 
 fn application() -> Application {
     Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
         .replace_env(Env::default())
         .with_providers(|providers| {
             providers.add(service_provider(
@@ -71,6 +73,8 @@ async fn native_worker_stores_and_streams_fake_object_disk_without_recapturing(a
     let queue = queue::fake();
     let service = laravel::resolve::<OgImage>().await.unwrap();
     let image = image(&service).await;
+    let route = route!(spatie_og_image::serve_og_image, &image.filename).unwrap();
+    assert_eq!(url::Url::parse(&route).unwrap().path(), image.url.path());
     app.get(image.url.path())
         .await
         .assert_status(503)
@@ -110,6 +114,60 @@ async fn native_worker_stores_and_streams_fake_object_disk_without_recapturing(a
     disk.delete(&image.path).await.unwrap();
     assert!(service.enqueue(&image.filename).await.unwrap());
     queue.assert_pushed_times::<GenerateOgImageJob>(2);
+}
+
+fn custom_routes() -> Application {
+    Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_providers(|providers| {
+            let mut config = config();
+            config.register_routes = false;
+            config.route_prefix = "/cards".into();
+            providers.add(service_provider(config, BrowsershotCapture::new()));
+        })
+        .with_routing(|routing, _| {
+            routing.routes(|router: &mut laravel::routing::Router| {
+                router.get("/cards/{filename}", spatie_og_image::serve_og_image);
+                router.get("/head", social_head);
+            });
+        })
+        .create()
+}
+
+async fn social_head(service: Inject<OgImage>) -> laravel::Result<laravel::view::Html> {
+    let image = image(&service).await;
+    laravel::head::merge(laravel::head::Head::new().og_image(image.url.as_str()));
+    Ok(laravel::view::Html::raw(format!(
+        "<html><head>{}</head><body>spatie.be</body></html>",
+        laravel::head::render()?.into_string()
+    )))
+}
+
+#[laravel::test(app = custom_routes)]
+async fn application_owned_route_uses_public_handler_and_native_head(app: Application) {
+    let disk = storage::fake("s3").unwrap();
+    let http = client::fake().prevent_stray_requests();
+    let queue = queue::fake();
+    let service = laravel::resolve::<OgImage>().await.unwrap();
+    let image = image(&service).await;
+    let route = route!(spatie_og_image::serve_og_image, filename = &image.filename).unwrap();
+    assert_eq!(url::Url::parse(&route).unwrap().path(), image.url.path());
+    assert!(image.url.path().starts_with("/cards/"));
+    disk.put(&image.path, png()).await.unwrap();
+    app.get(image.url.path())
+        .await
+        .assert_ok()
+        .assert_header("content-type", "image/png");
+    app.get(format!("/og-image/{}", image.filename))
+        .await
+        .assert_not_found();
+    app.get("/head")
+        .await
+        .assert_ok()
+        .assert_head()
+        .meta("og:image", image.url.as_str());
+    queue.assert_nothing_pushed();
+    http.assert_nothing_sent();
 }
 
 #[laravel::test(app = application)]

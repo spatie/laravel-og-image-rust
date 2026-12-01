@@ -190,6 +190,32 @@ let application = Application::configure()
 - Call `release_pending().await` from the custom job's native `failed` hook to preserve uniqueness across retries and release it on terminal failure.
 - The custom type owns its job attributes, timeout, retry policy and middleware. There are no database models to replace.
 
+## Native head metadata and Inertia
+
+For explicit head metadata, prepare the image in your handler and pass its URL to Laravel's `Head`. This does not need the HTML-rewriting middleware and also works with Inertia's server head propagation:
+
+```rust,no_run
+use laravel::{container::Inject, head::{self, Head}, view::{View, data, view}};
+use spatie_og_image::{OgImage, Template};
+
+pub async fn show(service: Inject<OgImage>) -> laravel::Result<View> {
+    let template = Template::new("<h1>Open source at spatie.be</h1>");
+    let page = service.prepare(
+        "https://spatie.be/open-source",
+        &template.render()?,
+        None,
+    ).await?;
+    if let Some(image) = page.image {
+        head::merge(Head::new().og_image(image.url.as_str()));
+    }
+    Ok(view("open-source", data! {}))
+}
+```
+
+Render `{{ head() }}` in your HTML layout, or return an Inertia page with server head enabled and `{{ inertia_head }}` in its root view. Call `head::merge` before returning either response. `prepare` stores generation metadata; the image endpoint queues capture on demand. The normal image route, shared cache, disk and worker are still required. Use either this explicit integration or HTML inference on a page, not both, to avoid duplicate social tags.
+
+See [Laravel head metadata](https://laravel.com/rust/docs/head) for Twitter fallbacks and Inertia setup. The package's [spatie.be documentation](https://spatie.be/docs/laravel-og-image-rust/v1/introduction) covers the capture and queue configuration.
+
 ## Handle errors
 
 - Operations return the package's `Error`, which implements `std::error::Error`.

@@ -18,7 +18,7 @@ cargo package --list --locked --allow-dirty
 - Set `RUSTFLAGS` and `RUSTDOCFLAGS` to `-D warnings`, as CI does. In POSIX shells, prefix commands with `RUSTFLAGS='-D warnings' RUSTDOCFLAGS='-D warnings'`. In PowerShell, set `$env:RUSTFLAGS = '-D warnings'` and `$env:RUSTDOCFLAGS = '-D warnings'` first.
 
 - `cargo package --list` verifies the source inventory, including embedded views.
-- Version 0.1.0 and package-tools 0.1.0 are published on crates.io. Run `cargo package --locked` to verify a registry archive without publishing it.
+- Run `cargo package --locked` to verify a registry archive without publishing it.
 
 - README.md and all Markdown pages in docs/ participate in rustdoc tests. Setup lines prefixed with `# ` compile and execute but are hidden in rendered rustdoc. Assertions check the examples' results.
 
