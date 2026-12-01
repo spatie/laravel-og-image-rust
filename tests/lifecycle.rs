@@ -1,7 +1,6 @@
 //! Native provider precedence and HTTP middleware behavior.
 use laravel::{
     Application,
-    config::Env,
     http::{Response, client},
     routing::Router,
     testing::MakesHttpRequests,
@@ -13,7 +12,7 @@ use spatie_og_image::{
 };
 
 fn application() -> Application {
-    Application::configure().replace_env(Env::default())
+    Application::configure().for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_providers(|providers| { providers.add(service_provider(Config::new("https://application.test").unwrap(), BrowsershotCapture::new())); })
         .with_services(|services| {
             services.singleton(|app| async move {
@@ -83,7 +82,7 @@ async fn middleware_leaves_non_html_redirects_and_streams_unmodified(app: Applic
 #[laravel::test(app = application)]
 async fn provider_environment_defaults_yield_to_application_typed_config(_app: Application) {
     let app = Application::configure()
-        .replace_env(Env::default())
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_env("OG_IMAGE_WIDTH", "701")
         .with_env("OG_IMAGE_HEIGHT", "357")
         .with_env("OG_IMAGE_FORMAT", "webp")
@@ -141,7 +140,7 @@ async fn provider_environment_defaults_yield_to_application_typed_config(_app: A
 #[laravel::test(app = application)]
 async fn routes_can_be_opted_out_for_application_owned_middleware(_app: Application) {
     let app = Application::configure()
-        .replace_env(Env::default())
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_env("OG_IMAGE_ROUTES", "false")
         .with_providers(|providers| {
             providers.add(service_provider(

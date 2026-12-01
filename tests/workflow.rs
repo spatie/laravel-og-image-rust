@@ -2,7 +2,7 @@
 
 use laravel::{
     Application, cache,
-    config::{Env, filesystems::LocalDisk},
+    config::filesystems::LocalDisk,
     queue, storage,
     testing::{MakesHttpRequests, RunsJobs},
     time::ToSpan,
@@ -19,11 +19,7 @@ fn app(service: &OgImage, directory: &tempfile::TempDir) -> Application {
     let routes = service.clone();
     let root = directory.path().to_owned();
     Application::configure()
-        .replace_env(Env::default())
-        .with_env(
-            "APP_KEY",
-            "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-        )
+        .for_testing(directory.path())
         .with_config(move |config, _| {
             config.filesystems.add_disk("public", LocalDisk::new(root));
         })

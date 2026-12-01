@@ -59,7 +59,9 @@ let template = Template::url("https://cdn.example.test/card.png?a=1&b=2")?.rende
 - Direct URLs write social tags without caching generation metadata or creating an `Image`. They prevent fallback injection.
 - URLs must use HTTP(S) without credentials. Only the first matching OG template is used.
 
-- Override the native screenshot wrapper, `og-image::screenshot`, using view namespace registration or the rendering hook below.
+- The provider embeds the native screenshot wrapper, `og-image::screenshot`, so deployed binaries do not need the package source tree.
+- Override it by creating `resources/views/vendor/og-image/screenshot.html` in your application. The template receives `page_url`, `head`, `content`, `width` and `height`. Keep the page URL as the document's base for relative assets and preserve the requested dimensions. Only mark trusted `head` and `content` HTML as safe.
+- You can also replace the view namespace in the application's `with_views` callback or use the rendering hook below. The package does not ship separate browser CSS or JavaScript assets.
 
 ## Preview and image settings
 

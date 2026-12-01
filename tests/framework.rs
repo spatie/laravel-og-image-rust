@@ -1,7 +1,7 @@
 //! Framework integration and cases ported from the component, middleware, action and command suites.
 use laravel::{
     Application,
-    config::{Env, filesystems::S3Disk},
+    config::filesystems::S3Disk,
     container::Inject,
     http::client,
     prelude::route,
@@ -32,7 +32,6 @@ fn config() -> Config {
 fn application() -> Application {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .replace_env(Env::default())
         .with_providers(|providers| {
             providers.add(service_provider(
                 config(),
@@ -387,6 +386,51 @@ async fn view_output_is_escaped_once_and_direct_urls_do_not_generate_metadata(_a
     );
     assert_eq!(page.html.matches("property=\"og:image\"").count(), 1);
     queue.assert_nothing_pushed();
+}
+
+#[laravel::test]
+async fn screenshot_view_uses_application_vendor_override_and_embedded_fallback() {
+    for overridden in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        if overridden {
+            let views = root.path().join("resources/views/vendor/og-image");
+            std::fs::create_dir_all(&views).unwrap();
+            std::fs::write(
+                views.join("screenshot.html"),
+                "<html><body data-application='{{ width }}x{{ height }}'>{{ content | safe }}</body></html>",
+            )
+            .unwrap();
+        }
+        let app = Application::configure()
+            .for_testing(root.path())
+            .with_providers(|providers| {
+                providers.add(service_provider(config(), BrowsershotCapture::new()));
+            })
+            .create();
+        app.scope(async || {
+            let service = laravel::resolve::<OgImage>().await.unwrap();
+            let page = service
+                .prepare(
+                    "https://application.test/post?ogimage",
+                    "<template data-og-image><h1>Application card</h1></template>",
+                    None,
+                )
+                .await
+                .unwrap();
+            assert!(page.html.contains("<h1>Application card</h1>"));
+            if overridden {
+                assert!(page.html.contains("data-application='23x11'"));
+                assert!(!page.html.contains("<base"));
+            } else {
+                assert!(
+                    page.html
+                        .contains("<base href=\"https://application.test/post")
+                );
+                assert!(page.html.contains("width:23px;height:11px"));
+            }
+        })
+        .await;
+    }
 }
 
 #[laravel::test(app = application)]

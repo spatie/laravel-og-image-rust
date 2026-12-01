@@ -2,6 +2,12 @@
 
 All notable changes to `spatie-laravel-og-image` will be documented in this file.
 
+## 0.1.2
+
+- Preserve generated keys and in-memory defaults in native test applications.
+- Test and document application screenshot overrides at `resources/views/vendor/og-image/screenshot.html`, with the embedded view as the fallback.
+- Runtime behavior and the public API are unchanged.
+
 ## 0.1.1 - 2026-12-01
 
 - Export `serve_og_image` for application-owned routes and handler-based `route!` links.

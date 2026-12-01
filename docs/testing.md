@@ -40,6 +40,8 @@ cargo audit
 CI runs stable checks on Linux, macOS and Windows, and the MSRV and audit checks on Linux. An audit requires access to the RustSec advisory database.
 
 - `#[laravel::test]` cases use `storage::fake` for the configured S3 disk, `http::client::fake().prevent_stray_requests()` for Cloudflare and page requests, and `queue::fake` for dispatch. They never contact Cloudflare or object storage.
+- Each integration application uses `for_testing(root)` to retain the generated key and in-memory defaults. Add fixture values with `with_env` or `with_envs`; `replace_env` discards those defaults.
+- The screenshot view tests render both the embedded wrapper and an application override at `resources/views/vendor/og-image/screenshot.html` through the public service.
 - `app.job(...)` executes both supplied jobs and an application-defined job with custom queue/connection options. Job payloads serialize and restore through the framework runner, without a Redis/database worker daemon.
 - Local transport fixtures cover HTTP encoding; the optional Chrome test uses a real local disk.
 

@@ -37,6 +37,8 @@ You can install the package with Cargo:
 cargo add spatie-laravel-og-image
 ```
 
+Register `service_provider(config, capture)` through your application's `with_providers` callback. Enable Laravel's `minijinja` feature for the bundled screenshot view. Override that view at `resources/views/vendor/og-image/screenshot.html`; no package files need to be copied into a deployed binary. See [installation](https://spatie.be/docs/laravel-og-image-rust/v1/installation-and-setup) for the provider, disks and queue setup.
+
 ## Testing
 
 ```sh
