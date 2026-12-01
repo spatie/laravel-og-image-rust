@@ -7,13 +7,17 @@ weight: 3
 - Install Chrome for local capture. Remote CDP and Cloudflare capture do not need a local browser.
 - Enable Laravel's `minijinja` feature in your application for the bundled `.html` screenshot view. The package does not choose a view engine; raw HTML capture and a custom `render_using` action can use another engine.
 
-Install version 0.2.0 from crates.io:
+Install version 0.1.1 from crates.io:
 
 ```toml
 [dependencies]
-spatie-laravel-og-image = "0.2.0"
+spatie-laravel-og-image = "0.1.1"
 laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false, features = ["minijinja"] }
 ```
+
+## Upgrading from 0.1.0
+
+Version 0.1.1 no longer enables MiniJinja transitively. Enable Laravel's `minijinja` feature explicitly for the bundled `.html` screenshot view, as shown above. Raw HTML capture and custom rendering actions remain available without it.
 
 Install the native provider once during application setup:
 
