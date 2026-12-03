@@ -1,6 +1,6 @@
 [package]
 name = "spatie-laravel-og-image"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 rust-version = "1.99"
 authors = ["Freek Van der Herten <freek@spatie.be>"]
@@ -17,8 +17,8 @@ include = ["/src/", "/resources/", "/tests/", "/build.rs", "/docs/", "/README.md
 name = "spatie_og_image"
 
 [dependencies]
-laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false }
-spatie-laravel-package-tools = "0.1.0"
+laravel = { package = "laravel-rust", version = ">=0.1.0, <1.0", default-features = false }
+spatie-laravel-package-tools = ">=0.1.0, <1.0"
 clap = { version = "4", features = ["derive"] }
 futures-util = "0.3"
 spatie-browsershot = "0.1.0"
@@ -33,7 +33,7 @@ html-escape = "0.3"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 
 [dev-dependencies]
-laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false, features = ["minijinja"] }
+laravel = { package = "laravel-rust", version = ">=0.1.0, <1.0", default-features = false, features = ["minijinja"] }
 tempfile = "3"
 tiny_http = "0.12"
 

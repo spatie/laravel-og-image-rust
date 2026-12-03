@@ -3,16 +3,16 @@ title: Installation
 weight: 3
 ---
 
-- Use Rust 1.99+, `laravel-rust =0.1.0`, and the framework's Tokio runtime.
+- Use Rust 1.99+, `laravel-rust >=0.1.0, <1.0`, and the framework's Tokio runtime.
 - Install Chrome for local capture. Remote CDP and Cloudflare capture do not need a local browser.
 - Enable Laravel's `minijinja` feature in your application for the bundled `.html` screenshot view. The package does not choose a view engine; raw HTML capture and a custom `render_using` action can use another engine.
 
-Install version 0.1.2 from crates.io:
+Install version 0.1.3 from crates.io:
 
 ```toml
 [dependencies]
-spatie-laravel-og-image = "0.1.2"
-laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false, features = ["minijinja"] }
+spatie-laravel-og-image = "0.1.3"
+laravel = { package = "laravel-rust", version = ">=0.1.0, <1.0", default-features = false, features = ["minijinja"] }
 ```
 
 ## Upgrading from 0.1.0
