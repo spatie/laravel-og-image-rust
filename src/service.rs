@@ -161,16 +161,13 @@ impl OgImage {
             Some(render) => render(&page_url, &head, &content, &options)?,
             None => template::preview(&page_url, &head, &content, &options)?,
         };
-        let hash = format!(
-            "{:x}",
-            Sha256::digest(
-                format!(
-                    "og-image-v1\0{snapshot}\0{}",
-                    serde_json::to_string(&options)?
-                )
-                .as_bytes()
+        let hash = hex::encode(Sha256::digest(
+            format!(
+                "og-image-v1\0{snapshot}\0{}",
+                serde_json::to_string(&options)?
             )
-        );
+            .as_bytes(),
+        ));
         let filename = format!("{hash}.{}", options.format.extension());
         let image = self.image(&filename)?;
         let mut preview_url = page_url.clone();
