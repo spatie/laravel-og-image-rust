@@ -2,7 +2,14 @@
 
 All notable changes to `spatie-laravel-og-image` will be documented in this file.
 
-## 0.1.3 - Unreleased
+## 0.1.4 - 2026-12-04
+
+- Add an optional `takumi` feature for in-process capture of cached HTML snapshots without Chrome or Cloudflare, contributed by [Julian Schramm](https://github.com/ace-of-aces) in [#12](https://github.com/spatie/laravel-og-image-rust/pull/12).
+- Support PNG, JPEG and WebP output, scale and quality options, registered fonts, and origin-restricted stylesheet/font/image loading without redirects.
+- Document setup, asset handling, partial CSS support and the lack of JavaScript execution. Default-feature builds retain their existing API and browser backends.
+- Select oldest framework dependencies together in compatibility CI and verify release archives with Takumi and SQLite enabled.
+
+## 0.1.3 - 2026-12-03
 
 - Allow Laravel Rust and package-tools releases below 1.0 while retaining the existing minimum versions.
 - Add lowest/latest Laravel Rust compatibility checks and refresh the yanked pin-project-lite lockfile dependency.

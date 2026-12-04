@@ -12,5 +12,6 @@ Generate Open Graph images from trusted application HTML.
 - A SHA-256 hash identifies the cached snapshot, including the page's base URL, head, dimensions, format, scale, and quality. A queued job cannot capture newer HTML under an older URL.
 - External assets are not downloaded into the snapshot. Fingerprint stylesheet, font, and image URLs when their contents change.
 - The image route never redirects to a storage backend. Both generation job types use the same optional shared screenshot limiter.
+- Capture with local or remote Chrome, Cloudflare Browser Run, or, with the optional `takumi` feature, in-process with [Takumi](takumi.md).
 
-Install [`spatie-laravel-og-image` 0.1.1 from crates.io](https://crates.io/crates/spatie-laravel-og-image). Continue with [installation](installation-and-setup.md) and [usage](usage.md).
+Install [`spatie-laravel-og-image` 0.1.4 from crates.io](https://crates.io/crates/spatie-laravel-og-image). Continue with [installation](installation-and-setup.md) and [usage](usage.md).

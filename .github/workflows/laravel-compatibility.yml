@@ -35,15 +35,23 @@ jobs:
           LARAVEL_VERSION: ${{ matrix.laravel }}
           PACKAGE_TOOLS_VERSION: ${{ matrix.package-tools }}
         run: |
-          if [ "$PACKAGE_TOOLS_VERSION" = latest ]; then
-            cargo update -p spatie-laravel-package-tools
-          else
-            cargo update -p spatie-laravel-package-tools --precise "$PACKAGE_TOOLS_VERSION"
-          fi
-          if [ "$LARAVEL_VERSION" = latest ]; then
-            cargo update -p laravel-rust
-          else
-            cargo update -p laravel-rust --precise "$LARAVEL_VERSION"
-          fi
+          python3 <<'PY'
+          import os
+          import pathlib
+          import re
+
+          manifest = pathlib.Path("Cargo.toml")
+          content = manifest.read_text()
+          for name, variable in [("laravel", "LARAVEL_VERSION"), ("spatie-laravel-package-tools", "PACKAGE_TOOLS_VERSION")]:
+              version = os.environ[variable]
+              if version != "latest":
+                  content = re.sub(
+                      rf'(?m)^({name} = (?:\{{[^\n]*?version = )?)"[^"]+"',
+                      rf'\g<1>"={version}"', content,
+                  )
+          manifest.write_text(content)
+          PY
+          cargo update
+          cargo tree --depth 1
       - run: cargo test --locked --all-targets --all-features
       - run: cargo test --locked --doc --all-features

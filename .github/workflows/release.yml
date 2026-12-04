@@ -94,11 +94,13 @@ jobs:
               raise SystemExit("No new patch versions to publish")
           (temporary / "release-packages.txt").write_text("\n".join(selected) + "\n")
           PY
+      - name: Verify archive with Takumi and SQLite
+        run: cargo package --locked --all-features --features laravel/database-sqlite
       - name: Dry run in dependency order
         shell: bash
         run: |
           mapfile -t packages < "$RUNNER_TEMP/release-packages.txt"
-          cargo publish --locked --dry-run "${packages[@]/#/--package=}"
+          cargo publish --locked --features laravel/database-sqlite --dry-run "${packages[@]/#/--package=}"
       - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1
         id: auth
       - name: Publish in dependency order
@@ -107,4 +109,4 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: |
           mapfile -t packages < "$RUNNER_TEMP/release-packages.txt"
-          cargo publish --locked "${packages[@]/#/--package=}"
+          cargo publish --locked --features laravel/database-sqlite "${packages[@]/#/--package=}"

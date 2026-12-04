@@ -1,18 +1,26 @@
 mod browsershot;
 mod cloudflare;
+#[cfg(feature = "takumi")]
+mod takumi;
 
 pub use browsershot::BrowsershotCapture;
 pub use cloudflare::CloudflareCapture;
+#[cfg(feature = "takumi")]
+pub use takumi::TakumiCapture;
 
 use crate::{Error, Format, GenerationMetadata, ImageOptions};
 
-/// The available capture backends.
+/// The available capture backends. Optional backends add variants when their Cargo feature is enabled.
 #[derive(Debug, Clone)]
+#[cfg_attr(feature = "takumi", non_exhaustive)]
 pub enum Capture {
     /// Local Chrome or an explicitly configured remote CDP browser.
     Browsershot(BrowsershotCapture),
     /// Cloudflare's HTTP screenshot API.
     Cloudflare(CloudflareCapture),
+    /// In-process HTML and CSS rendering with Takumi, without a browser.
+    #[cfg(feature = "takumi")]
+    Takumi(TakumiCapture),
 }
 
 impl From<BrowsershotCapture> for Capture {
@@ -27,6 +35,13 @@ impl From<CloudflareCapture> for Capture {
     }
 }
 
+#[cfg(feature = "takumi")]
+impl From<TakumiCapture> for Capture {
+    fn from(value: TakumiCapture) -> Self {
+        Self::Takumi(value)
+    }
+}
+
 impl Capture {
     /// Capture a trusted rendering snapshot. Callers outside `OgImage` must apply their shared limiter.
     ///
@@ -38,6 +53,8 @@ impl Capture {
         match self {
             Self::Cloudflare(provider) => provider.capture(metadata).await,
             Self::Browsershot(provider) => provider.capture(metadata).await,
+            #[cfg(feature = "takumi")]
+            Self::Takumi(provider) => provider.capture(metadata).await,
         }
     }
 }

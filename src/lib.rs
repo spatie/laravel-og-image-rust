@@ -1,4 +1,5 @@
 #![doc = include_str!("../README.md")]
+#![cfg_attr(docsrs, feature(doc_cfg))]
 
 mod capture;
 mod commands;
@@ -12,6 +13,8 @@ mod provider;
 mod service;
 mod template;
 
+#[cfg(feature = "takumi")]
+pub use capture::TakumiCapture;
 pub use capture::{BrowsershotCapture, Capture, CloudflareCapture};
 pub use commands::{ClearOgImages, GenerateOgImages};
 pub use config::Config;

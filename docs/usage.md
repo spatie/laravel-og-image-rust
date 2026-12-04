@@ -109,8 +109,10 @@ let service = OgImage::new(config, CloudflareCapture::new(&account, token)?)?;
 - Rate-limit retries default to 60 seconds and time-limit retries to one hour. Numeric `Retry-After` overrides the delay, with a minimum of one second. Invalid headers use the default delay.
 - Other HTTP failures retain their status but omit the response body. Transport/browser failures use the job's ordinary retry policy.
 
-- Both providers capture the cached snapshot, not the current contents of the page URL, with a 90-second capture timeout.
-- Generation validates encoding, dimensions, and decoding before writing to the framework disk. HTML, corrupt images, and images at the wrong size do not populate storage.
+[Takumi](takumi.md) renders in-process without a browser, behind the optional `takumi` feature. It supports a subset of browser CSS, runs no JavaScript, and loads assets only from allowed origins.
+
+- The browser providers capture the cached snapshot, not the current contents of the page URL, with a 90-second capture timeout. Takumi renders the same snapshot under the same limit.
+- Generation validates encoding, dimensions, and decoding before writing to the framework disk, for every backend. HTML, corrupt images, and images at the wrong size do not populate storage.
 
 ## Generate ahead of time
 
@@ -222,6 +224,8 @@ See [Laravel head metadata](https://laravel.com/rust/docs/head) for Twitter fall
 
 - Operations return the package's `Error`, which implements `std::error::Error`.
 - `Url`, `Attribute`, and `Image` retain their original parsing or decoding errors. `ImageEncoding` and `ImageDimensions` identify provider responses with the wrong format or size.
+- With `takumi` enabled, `Render` retains the source of an in-process rendering failure. `Asset { url, status }` identifies a stylesheet, font, or image that did not load. `Timeout` reports an in-process capture that ran past its limit.
+- With `takumi` enabled, `Error` and `Capture` are non-exhaustive. Match them with a wildcard arm. Their existing variants and exhaustive matching remain unchanged when the feature is disabled.
 - `Provider { status }` never contains the provider body. Match the status rather than parsing a message.
 - `NotFound` covers malformed filenames consistently across metadata, enqueueing, and generation. A valid filename without cached metadata returns `Ok(None)` from `metadata`.
 - Supplied jobs already handle `RetryAfter`. Custom capture callers must apply their shared limiter and retry policy.

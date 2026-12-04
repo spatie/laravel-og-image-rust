@@ -1,8 +1,11 @@
 use crate::Format;
 use std::{num::ParseIntError, time::Duration};
+#[cfg(feature = "takumi")]
+use url::Url;
 
 /// Failures while preparing, capturing, or storing an image.
 #[derive(Debug, thiserror::Error)]
+#[cfg_attr(feature = "takumi", non_exhaustive)]
 pub enum Error {
     /// Invalid configuration or markup.
     #[error("invalid OG image input: {0}")]
@@ -53,6 +56,24 @@ pub enum Error {
         expected: (u32, u32),
         /// Decoded width and height in output pixels.
         actual: (u32, u32),
+    },
+    /// An in-process renderer could not parse, lay out, draw, or encode the snapshot, or decode one of its fonts or images.
+    #[cfg(feature = "takumi")]
+    #[error("rendering failed: {0}")]
+    Render(#[source] Box<dyn std::error::Error + Send + Sync>),
+    /// An in-process capture did not finish downloading its assets and rendering within this limit.
+    #[cfg(feature = "takumi")]
+    #[error("capture did not finish within {0:?}")]
+    Timeout(Duration),
+    /// A stylesheet, font, or image the snapshot loads answered without a successful response.
+    /// Redirects are not followed.
+    #[cfg(feature = "takumi")]
+    #[error("asset {url} returned HTTP {status}")]
+    Asset {
+        /// Resolved asset URL.
+        url: Url,
+        /// HTTP status of the response.
+        status: u16,
     },
     /// The provider returned a corrupt or incomplete image.
     #[error("capture returned an invalid image: {0}")]

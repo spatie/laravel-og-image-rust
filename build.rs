@@ -2,6 +2,9 @@
 
 use std::{env, fmt::Write, fs, io, path::Path};
 
+/// Pages about an optional backend, named after its Cargo feature, compile only with that feature.
+const FEATURE_PAGES: [&str; 1] = ["takumi"];
+
 fn collect_pages(directory: &Path, pages: &mut Vec<std::path::PathBuf>) -> io::Result<()> {
     for entry in fs::read_dir(directory)? {
         let path = entry?.path();
@@ -22,6 +25,14 @@ fn main() -> io::Result<()> {
 
     let mut tests = String::new();
     for (index, path) in pages.iter().enumerate() {
+        if let Some(feature) = path
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .filter(|stem| FEATURE_PAGES.contains(stem))
+        {
+            writeln!(tests, "#[cfg(feature = {feature:?})]")
+                .expect("writing to a String cannot fail");
+        }
         // A Rust string literal also escapes Windows paths and quotes in paths.
         let path = fs::canonicalize(path)?;
         writeln!(
