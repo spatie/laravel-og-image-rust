@@ -3638,9 +3638,9 @@ dependencies = [
 
 [[package]]
 name = "spatie-laravel-package-tools"
-version = "0.1.3"
+version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6adfb988b89c63d8dd5a026eb0f48bb1b634fcc427ed5e92b6130fc85f9d752e"
+checksum = "8231c1b027284747599cc0cf4c385a77ed9f6a16be1e76a8200bbc3cd19bdc00"
 dependencies = [
  "laravel-rust",
 ]
