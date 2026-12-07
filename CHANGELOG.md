@@ -2,6 +2,10 @@
 
 All notable changes to `spatie-laravel-og-image` will be documented in this file.
 
+## 0.1.5 - 2026-12-07
+
+- Require serde_json 1.0.157 or later to address RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+
 ## 0.1.4 - 2026-12-04
 
 - Add an optional `takumi` feature for in-process capture of cached HTML snapshots without Chrome or Cloudflare, contributed by [Julian Schramm](https://github.com/ace-of-aces) in [#12](https://github.com/spatie/laravel-og-image-rust/pull/12).
