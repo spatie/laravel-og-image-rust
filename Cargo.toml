@@ -22,7 +22,7 @@ spatie-laravel-package-tools = ">=0.1.0, <1.0"
 clap = { version = "4", features = ["derive"] }
 futures-util = "0.3"
 hex = "0.4"
-spatie-browsershot = "0.1.0"
+spatie-browsershot = "1.0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0.157"
 sha2 = "0.11"
