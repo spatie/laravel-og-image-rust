@@ -46,7 +46,7 @@ jobs:
 
           manifest = pathlib.Path("Cargo.toml")
           content = manifest.read_text()
-          for name, variable in [("laravel", "LARAVEL_VERSION"), ("spatie-laravel-package-tools", "PACKAGE_TOOLS_VERSION")]:
+          for name, variable in [(r"laravel(?:-rust)?", "LARAVEL_VERSION"), ("spatie-laravel-package-tools", "PACKAGE_TOOLS_VERSION")]:
               version = os.environ[variable]
               if version != "latest":
                   content = re.sub(
@@ -56,6 +56,11 @@ jobs:
           manifest.write_text(content)
           PY
           cargo update
-          cargo tree --depth 1
+          if [ "$LARAVEL_VERSION" != latest ]; then
+            for framework in $(cargo metadata --locked --format-version 1 | jq -r --arg version "$LARAVEL_VERSION" '.packages[] | select(.name == "laravel-rust" and .version != $version) | .id'); do
+              cargo update -p "$framework" --precise "$LARAVEL_VERSION"
+            done
+          fi
+          cargo metadata --locked --format-version 1 | jq -e --arg version "$LARAVEL_VERSION" '[.packages[] | select(.name == "laravel-rust")] | (length == 1) and ($version == "latest" or .[0].version == $version)'
       - run: cargo test --locked --all-targets --all-features
       - run: cargo test --locked --doc --all-features
