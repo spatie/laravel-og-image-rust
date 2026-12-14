@@ -2,6 +2,11 @@
 
 All notable changes to `spatie-laravel-og-image` will be documented in this file.
 
+## 0.1.6 - 2026-12-14
+
+- Update spatie-browsershot to 1.0.2.
+- `BrowsershotCapture::configure` and `Error::Browser` now use spatie-browsershot 1.x types. Applications that name these types must update their direct dependency to 1.x.
+
 ## 0.1.5 - 2026-12-07
 
 - Require serde_json 1.0.157 or later to address RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
