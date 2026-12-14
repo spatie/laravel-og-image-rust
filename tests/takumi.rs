@@ -218,7 +218,8 @@ async fn does_not_fetch_fragment_only_references(_app: Application) {
     let _disk = storage::fake("public").unwrap();
     let http = client::fake().prevent_stray_requests();
     let service = service(options(Format::Png, 1, None), TakumiCapture::new());
-    let card = "<div style='width:100%;height:100%;background:#1d4ed8 url(#paint);mask-image:url(#mask)'></div>";
+    // An unresolved mask can hide its element; sample the unmasked background instead.
+    let card = "<div style='width:100%;height:100%;background:#1d4ed8 url(#paint)'><div style='width:20px;height:20px;background:#dc2626;mask-image:url(#mask)'></div></div>";
     let image = render(&service, &page("", card)).await.unwrap();
     assert_eq!(image.get_pixel(100, 50).0, BLUE);
     http.assert_nothing_sent();
