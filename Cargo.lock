@@ -3596,9 +3596,9 @@ dependencies = [
 
 [[package]]
 name = "spatie-browsershot"
-version = "1.0.2"
+version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b45602575680543cda1aa02e6fff5ad8da81e8b867b81615010c65c81aac1e90"
+checksum = "539cfe9c9aa9352ceb9274af8971a32930340e0af5dbee8f1719b60a16a0dac6"
 dependencies = [
  "base64",
  "command-fds",
