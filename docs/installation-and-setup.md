@@ -3,18 +3,20 @@ title: Installation
 weight: 3
 ---
 
-- Use Rust 1.99+, `laravel-rust >=0.1.0, <1.0`, and the framework's Tokio runtime.
+- Use Rust 1.99+, `laravel-rust >=0.3.0, <1.0`, Package Tools `>=0.1.10, <1.0`, and the framework's Tokio runtime.
 - Install Chrome for local capture. Remote CDP and Cloudflare capture do not need a local browser.
 - Or enable the optional `takumi` feature to render in-process without a browser. See [Rendering with Takumi](takumi.md).
 - Enable Laravel's `minijinja` feature in your application for the bundled `.html` screenshot view. The package does not choose a view engine; raw HTML capture and a custom `render_using` action can use another engine.
 
-Install version 0.1.4 from crates.io:
+Install version 0.1.7 from crates.io:
 
 ```toml
 [dependencies]
-spatie-laravel-og-image = "0.1.4"
-laravel = { package = "laravel-rust", version = ">=0.1.0, <1.0", default-features = false, features = ["minijinja"] }
+spatie-laravel-og-image = "0.1.7"
+laravel = { package = "laravel-rust", version = ">=0.3.0, <1.0", default-features = false, features = ["minijinja"] }
 ```
+
+`service_provider(config, capture)` returns `spatie_package_tools::Package<spatie_og_image::Config>`. The package-owned marker keeps this provider distinct from other nested package providers.
 
 ## Upgrading from 0.1.0
 

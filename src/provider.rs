@@ -3,9 +3,9 @@ use spatie_package_tools::Package;
 
 /// Register typed config, native views, commands, a lazy singleton, and optional image routes.
 /// Application config and container bindings take precedence over these defaults.
-pub fn service_provider(config: Config, capture: impl Into<Capture>) -> Package {
+pub fn service_provider(config: Config, capture: impl Into<Capture>) -> Package<Config> {
     let capture = capture.into();
-    Package::new("og-image")
+    Package::<Config>::new("og-image")
         .config(move |sections, env| {
             let mut defaults = config.clone();
             defaults.apply_env(env);
