@@ -2,6 +2,11 @@
 
 All notable changes to `spatie-laravel-og-image` will be documented in this file.
 
+## 0.1.7 - Unreleased
+
+- Require Package Tools >=0.1.10, <1.0 to keep nested package providers distinct. `service_provider()` now returns `Package<Config>` instead of `Package`.
+- Require Laravel Rust >=0.3.0, <1.0 and test 0.3, 0.4 and the latest release.
+
 ## 0.1.6 - 2026-12-14
 
 - Update spatie-browsershot to 1.0.2.
